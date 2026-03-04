@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaSaaS — Build Faster. Scale Smarter.</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Syne (Display) + DM Sans (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <!-- Tailwind Config Extension -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#eef4ff',
+              100: '#d9e8ff',
+              200: '#bcd4ff',
+              300: '#8db7fe',
+              400: '#578eff',
+              500: '#2f64f5',
+              600: '#1a44ea',
+              700: '#1332d7',
+              800: '#162aae',
+              900: '#182a89',
+              950: '#121a53',
+            },
+            accent: '#6ee7f7',
+          },
+          backgroundImage: {
+            'hero-gradient': 'linear-gradient(135deg, #0f0c29 0%, #302b63 40%, #24243e 100%)',
+            'cta-gradient':  'linear-gradient(135deg, #1a44ea 0%, #2f64f5 50%, #578eff 100%)',
+          },
+          keyframes: {
+            'fade-up': {
+              '0%':   { opacity: '0', transform: 'translateY(28px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%':      { transform: 'translateY(-14px)' },
+            },
+            'pulse-ring': {
+              '0%':   { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(47,100,245,0.6)' },
+              '70%':  { transform: 'scale(1)',    boxShadow: '0 0 0 18px rgba(47,100,245,0)' },
+              '100%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(47,100,245,0)' },
+            },
+          },
+          animation: {
+            'fade-up':    'fade-up 0.7s ease both',
+            'fade-up-2':  'fade-up 0.7s 0.15s ease both',
+            'fade-up-3':  'fade-up 0.7s 0.3s ease both',
+            'fade-up-4':  'fade-up 0.7s 0.45s ease both',
+            float:        'float 4s ease-in-out infinite',
+            'pulse-ring': 'pulse-ring 2s cubic-bezier(0.455,0.03,0.515,0.955) infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ═══════════════════════════════════════════
+       Custom CSS — minimal, purposeful additions
+  ═══════════════════════════════════════════════ -->
+  <style>
+    /* Base */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: 'DM Sans', sans-serif; }
+
+    /* Noise texture overlay for hero */
+    .noise::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Mesh grid overlay */
+    .mesh-grid {
+      background-image:
+        linear-gradient(rgba(110,231,247,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110,231,247,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Glassmorphism card */
+    .glass {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Dashboard mock glow */
+    .dash-glow {
+      box-shadow:
+        0 0 60px 20px rgba(47,100,245,0.25),
+        0 40px 80px -20px rgba(0,0,0,0.6);
+    }
+
+    /* Feature card hover lift */
+    .feature-card {
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 24px 48px -12px rgba(47,100,245,0.25);
+    }
+
+    /* Pricing card popular pulse */
+    .popular-badge {
+      animation: pulse-ring 2s cubic-bezier(0.455,0.03,0.515,0.955) infinite;
+    }
+
+    /* Testimonial card hover */
+    .testi-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .testi-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px -8px rgba(0,0,0,0.2);
+    }
+
+    /* Nav glass on scroll */
+    #navbar {
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(15,12,41,0.85) !important;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 2px 30px rgba(0,0,0,0.35);
+    }
+
+    /* Mobile menu */
+    #mobile-menu {
+      transition: max-height 0.4s ease, opacity 0.3s ease;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+    }
+    #mobile-menu.open {
+      max-height: 400px;
+      opacity: 1;
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(90deg, #6ee7f7 0%, #578eff 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Scroll-reveal (JS controlled) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Dark mode toggle */
+    .dark-toggle-track {
+      transition: background 0.3s ease;
+    }
+    .dark-toggle-thumb {
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* Avatar ring */
+    .avatar-ring {
+      box-shadow: 0 0 0 3px rgba(110,231,247,0.5);
+    }
+
+    /* ── Mega Menu ─────────────────────────────────── */
+    .mega-trigger { position: relative; }
+
+    /* The dropdown panel */
+    .mega-panel {
+      position: absolute;
+      top: calc(100% + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 100;
+    }
+    .mega-trigger:hover .mega-panel,
+    .mega-panel:hover,
+    .mega-trigger:focus-within .mega-panel {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Caret arrow on the panel */
+    .mega-panel::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      background: rgba(15,12,41,0.92);
+      border-left: 1px solid rgba(255,255,255,0.08);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      rotate: 45deg;
+    }
+
+    /* Chevron on trigger label */
+    .mega-chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .mega-trigger:hover .mega-chevron,
+    .mega-trigger:focus-within .mega-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Mega item hover */
+    .mega-item {
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .mega-item:hover {
+      background: rgba(47,100,245,0.12);
+      transform: translateX(4px);
+    }
+
+    /* Active underline indicator on nav links */
+    .nav-link-underline {
+      position: relative;
+    }
+    .nav-link-underline::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0; right: 0;
+      height: 2px;
+      background: #6ee7f7;
+      border-radius: 99px;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
+    .mega-trigger:hover .nav-link-underline::after,
+    .mega-trigger:focus-within .nav-link-underline::after {
+      transform: scaleX(1);
+    }
+
+    /* Mobile accordion */
+    .mob-acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .mob-acc-body.open {
+      max-height: 600px;
+      opacity: 1;
+    }
+    .mob-acc-chevron {
+      transition: transform 0.25s ease;
+    }
+    .mob-acc-chevron.open {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+
+<body class="font-body bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-100 overflow-x-hidden transition-colors duration-300">
+
+<!-- ═══════════════════════════════════════════════════════
+     ① NAVBAR  (with Mega Menu)
+═══════════════════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 inset-x-0 z-50 bg-transparent py-4 px-4 md:px-8">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2 group shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+        <i class="bi bi-hexagon-fill text-white text-sm"></i>
+      </span>
+      <span class="font-display font-800 text-xl text-white tracking-tight">Nova<span class="text-accent">SaaS</span></span>
+    </a>
+
+    <!-- ── Desktop Nav with Mega Menus ────────────────── -->
+    <ul class="hidden lg:flex items-center gap-1 text-sm font-medium text-white/80">
+
+      <!-- ① PRODUCTS mega trigger -->
+      <li class="mega-trigger">
+        <button class="nav-link-underline flex items-center gap-1 px-4 py-2 rounded-lg hover:text-white hover:bg-white/5 transition-colors">
+          Products <i class="bi bi-chevron-down mega-chevron text-[10px] mt-0.5"></i>
+        </button>
+
+        <!-- Mega Panel — Products -->
+        <div class="mega-panel w-[680px]">
+          <div class="glass rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+               style="background:rgba(15,12,41,0.92);backdrop-filter:blur(24px);">
+            <div class="grid grid-cols-3 gap-0 p-2">
+
+              <!-- Col 1: Platform -->
+              <div class="p-4">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3 px-2">Platform</p>
+                <a href="#features" class="mega-item flex items-start gap-3 rounded-xl p-3 group/item">
+                  <span class="w-9 h-9 rounded-xl bg-brand-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="bi bi-lightning-charge-fill text-brand-300 text-sm"></i>
+                  </span>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Nova Engine</p>
+                    <p class="text-white/40 text-xs mt-0.5 leading-snug">Deploy at the edge with sub-50ms latency worldwide</p>
+                  </div>
+                </a>
+                <a href="#features" class="mega-item flex items-start gap-3 rounded-xl p-3 group/item">
+                  <span class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="bi bi-bar-chart-line-fill text-cyan-300 text-sm"></i>
+                  </span>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Analytics Hub</p>
+                    <p class="text-white/40 text-xs mt-0.5 leading-snug">Real-time metrics and AI-powered insights</p>
+                  </div>
+                </a>
+                <a href="#features" class="mega-item flex items-start gap-3 rounded-xl p-3 group/item">
+                  <span class="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="bi bi-robot text-purple-300 text-sm"></i>
+                  </span>
+                  <div>
+                    <p class="font-semibold text-white text-sm">AI Copilot</p>
+                    <p class="text-white/40 text-xs mt-0.5 leading-snug">Automate workflows with built-in intelligence</p>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Col 2: Tools -->
+              <div class="p-4 border-l border-white/5">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3 px-2">Tools</p>
+                <a href="#features" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                  <span class="w-9 h-9 rounded-xl bg-green-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="bi bi-puzzle-fill text-green-300 text-sm"></i>
+                  </span>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Integrations</p>
+                    <p class="text-white/40 text-xs mt-0.5 leading-snug">Connect 100+ apps in one click</p>
+                  </div>
+                </a>
+                <a href="#features" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                  <span class="w-9 h-9 rounded-xl bg-orange-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="bi bi-people-fill text-orange-300 text-sm"></i>
+                  </span>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Collaboration</p>
+                    <p class="text-white/40 text-xs mt-0.5 leading-snug">Multiplayer workspaces and live presence</p>
+                  </div>
+                </a>
+                <a href="#features" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                  <span class="w-9 h-9 rounded-xl bg-red-500/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="bi bi-shield-lock-fill text-red-300 text-sm"></i>
+                  </span>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Security</p>
+                    <p class="text-white/40 text-xs mt-0.5 leading-snug">SOC 2, SSO/SAML and audit logging</p>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Col 3: Featured / CTA -->
+              <div class="p-3">
+                <div class="h-full rounded-xl bg-gradient-to-b from-brand-600/40 to-purple-700/40 border border-white/10 p-4 flex flex-col justify-between">
+                  <div>
+                    <span class="inline-block bg-accent/20 text-accent text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full mb-3">New</span>
+                    <p class="font-display font-bold text-white text-base leading-snug mb-2">Nova AI v2 is here</p>
+                    <p class="text-white/40 text-xs leading-relaxed">Smarter autocomplete, code generation, and workflow automation — now in beta.</p>
+                  </div>
+                  <a href="#" class="mt-4 inline-flex items-center gap-1.5 text-accent text-xs font-semibold hover:gap-3 transition-all">
+                    Read the announcement <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom bar -->
+            <div class="border-t border-white/5 px-6 py-3 flex items-center gap-6">
+              <a href="#" class="flex items-center gap-2 text-xs text-white/40 hover:text-white transition-colors">
+                <i class="bi bi-book"></i> Documentation
+              </a>
+              <a href="#" class="flex items-center gap-2 text-xs text-white/40 hover:text-white transition-colors">
+                <i class="bi bi-code-square"></i> API Reference
+              </a>
+              <a href="#" class="flex items-center gap-2 text-xs text-white/40 hover:text-white transition-colors">
+                <i class="bi bi-play-btn"></i> Video Tutorials
+              </a>
+              <a href="#" class="ml-auto flex items-center gap-1.5 text-xs text-brand-300 hover:text-white font-semibold transition-colors">
+                View all products <i class="bi bi-arrow-right text-[10px]"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- ② SOLUTIONS mega trigger -->
+      <li class="mega-trigger">
+        <button class="nav-link-underline flex items-center gap-1 px-4 py-2 rounded-lg hover:text-white hover:bg-white/5 transition-colors">
+          Solutions <i class="bi bi-chevron-down mega-chevron text-[10px] mt-0.5"></i>
+        </button>
+
+        <!-- Mega Panel — Solutions -->
+        <div class="mega-panel w-[560px]">
+          <div class="glass rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+               style="background:rgba(15,12,41,0.92);backdrop-filter:blur(24px);">
+            <div class="grid grid-cols-2 gap-0 p-2">
+
+              <!-- By Role -->
+              <div class="p-4">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3 px-2">By Role</p>
+                <a href="#" class="mega-item flex items-center gap-3 rounded-xl p-3">
+                  <i class="bi bi-terminal-fill w-8 text-center text-brand-300"></i>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Developers</p>
+                    <p class="text-white/40 text-xs">APIs, CLI, and SDKs</p>
+                  </div>
+                </a>
+                <a href="#" class="mega-item flex items-center gap-3 rounded-xl p-3">
+                  <i class="bi bi-graph-up-arrow w-8 text-center text-cyan-300"></i>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Growth Teams</p>
+                    <p class="text-white/40 text-xs">Analytics and A/B testing</p>
+                  </div>
+                </a>
+                <a href="#" class="mega-item flex items-center gap-3 rounded-xl p-3">
+                  <i class="bi bi-briefcase-fill w-8 text-center text-purple-300"></i>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Enterprise</p>
+                    <p class="text-white/40 text-xs">SSO, compliance, SLA</p>
+                  </div>
+                </a>
+              </div>
+
+              <!-- By Industry -->
+              <div class="p-4 border-l border-white/5">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3 px-2">By Industry</p>
+                <a href="#" class="mega-item flex items-center gap-3 rounded-xl p-3">
+                  <i class="bi bi-cart-fill w-8 text-center text-green-300"></i>
+                  <div>
+                    <p class="font-semibold text-white text-sm">E-Commerce</p>
+                    <p class="text-white/40 text-xs">Inventory, payments, CX</p>
+                  </div>
+                </a>
+                <a href="#" class="mega-item flex items-center gap-3 rounded-xl p-3">
+                  <i class="bi bi-heart-pulse-fill w-8 text-center text-red-300"></i>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Healthcare</p>
+                    <p class="text-white/40 text-xs">HIPAA-compliant workflows</p>
+                  </div>
+                </a>
+                <a href="#" class="mega-item flex items-center gap-3 rounded-xl p-3">
+                  <i class="bi bi-bank2 w-8 text-center text-yellow-300"></i>
+                  <div>
+                    <p class="font-semibold text-white text-sm">Fintech</p>
+                    <p class="text-white/40 text-xs">Secure, auditable, fast</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Bottom CTA row -->
+            <div class="border-t border-white/5 px-6 py-3 flex items-center justify-between">
+              <span class="text-xs text-white/30">Need a custom solution?</span>
+              <a href="#contact" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">
+                Talk to Sales <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- ③ RESOURCES mega trigger -->
+      <li class="mega-trigger">
+        <button class="nav-link-underline flex items-center gap-1 px-4 py-2 rounded-lg hover:text-white hover:bg-white/5 transition-colors">
+          Resources <i class="bi bi-chevron-down mega-chevron text-[10px] mt-0.5"></i>
+        </button>
+
+        <!-- Mega Panel — Resources -->
+        <div class="mega-panel w-[480px]">
+          <div class="glass rounded-2xl border border-white/10 shadow-2xl p-2"
+               style="background:rgba(15,12,41,0.92);backdrop-filter:blur(24px);">
+            <div class="grid grid-cols-2 gap-1 p-3">
+              <a href="#" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                <span class="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center shrink-0">
+                  <i class="bi bi-journal-richtext text-brand-300 text-sm"></i>
+                </span>
+                <div>
+                  <p class="font-semibold text-white text-sm">Blog</p>
+                  <p class="text-white/40 text-xs leading-snug">Tips, tutorials, and product news</p>
+                </div>
+              </a>
+              <a href="#" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                <span class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center shrink-0">
+                  <i class="bi bi-camera-video-fill text-cyan-300 text-sm"></i>
+                </span>
+                <div>
+                  <p class="font-semibold text-white text-sm">Webinars</p>
+                  <p class="text-white/40 text-xs leading-snug">Live and recorded sessions</p>
+                </div>
+              </a>
+              <a href="#" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                <span class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
+                  <i class="bi bi-mortarboard-fill text-purple-300 text-sm"></i>
+                </span>
+                <div>
+                  <p class="font-semibold text-white text-sm">Academy</p>
+                  <p class="text-white/40 text-xs leading-snug">Free courses and certifications</p>
+                </div>
+              </a>
+              <a href="#" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                <span class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center shrink-0">
+                  <i class="bi bi-file-earmark-text-fill text-green-300 text-sm"></i>
+                </span>
+                <div>
+                  <p class="font-semibold text-white text-sm">Case Studies</p>
+                  <p class="text-white/40 text-xs leading-snug">How top teams use NovaSaaS</p>
+                </div>
+              </a>
+              <a href="#" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                <span class="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center shrink-0">
+                  <i class="bi bi-chat-dots-fill text-yellow-300 text-sm"></i>
+                </span>
+                <div>
+                  <p class="font-semibold text-white text-sm">Community</p>
+                  <p class="text-white/40 text-xs leading-snug">Forums, Discord, and GitHub</p>
+                </div>
+              </a>
+              <a href="#" class="mega-item flex items-start gap-3 rounded-xl p-3">
+                <span class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
+                  <i class="bi bi-broadcast text-red-300 text-sm"></i>
+                </span>
+                <div>
+                  <p class="font-semibold text-white text-sm">Changelog</p>
+                  <p class="text-white/40 text-xs leading-snug">What's new in every release</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- ④ Simple links -->
+      <li><a href="#pricing"      class="px-4 py-2 rounded-lg hover:text-white hover:bg-white/5 transition-colors">Pricing</a></li>
+      <li><a href="#testimonials" class="px-4 py-2 rounded-lg hover:text-white hover:bg-white/5 transition-colors">Reviews</a></li>
+    </ul>
+
+    <!-- Right: Dark Toggle + CTA + Burger -->
+    <div class="flex items-center gap-3">
+
+      <!-- Dark Mode Toggle -->
+      <button id="dark-toggle" aria-label="Toggle dark mode"
+        class="dark-toggle-track w-12 h-6 rounded-full bg-white/10 border border-white/20 relative flex items-center px-1 cursor-pointer hover:bg-white/20 transition-colors">
+        <span id="dark-thumb" class="dark-toggle-thumb w-4 h-4 rounded-full bg-accent shadow flex items-center justify-center text-[9px]">
+          <i id="dark-icon" class="bi bi-moon-fill text-gray-900"></i>
+        </span>
+      </button>
+
+      <!-- CTA -->
+      <a href="#pricing" class="hidden md:inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg hover:shadow-brand-500/30 transition-all duration-200">
+        Get Started <i class="bi bi-arrow-right"></i>
+      </a>
+
+      <!-- Mobile Burger -->
+      <button id="burger" aria-label="Open menu" class="lg:hidden text-white text-2xl w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors">
+        <i id="burger-icon" class="bi bi-list"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Mobile Menu ─────────────────────────────────── -->
+  <div id="mobile-menu" class="lg:hidden px-4 pb-2">
+    <div class="glass rounded-2xl mt-2 p-3 flex flex-col gap-1 text-white/90 text-sm font-medium"
+         style="background:rgba(15,12,41,0.92);backdrop-filter:blur(20px);">
+
+      <!-- Products accordion -->
+      <div>
+        <button onclick="toggleMobAcc('acc-products')"
+          class="w-full flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-white/10 transition-colors">
+          <span class="font-semibold">Products</span>
+          <i id="chevron-acc-products" class="bi bi-chevron-down mob-acc-chevron text-xs text-white/40"></i>
+        </button>
+        <div id="acc-products" class="mob-acc-body pl-3">
+          <div class="border-l border-white/10 pl-3 py-1 space-y-1">
+            <a href="#features" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-lightning-charge-fill text-brand-300 w-4 text-center"></i> Nova Engine
+            </a>
+            <a href="#features" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-bar-chart-line-fill text-cyan-300 w-4 text-center"></i> Analytics Hub
+            </a>
+            <a href="#features" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-robot text-purple-300 w-4 text-center"></i> AI Copilot
+            </a>
+            <a href="#features" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-puzzle-fill text-green-300 w-4 text-center"></i> Integrations
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solutions accordion -->
+      <div>
+        <button onclick="toggleMobAcc('acc-solutions')"
+          class="w-full flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-white/10 transition-colors">
+          <span class="font-semibold">Solutions</span>
+          <i id="chevron-acc-solutions" class="bi bi-chevron-down mob-acc-chevron text-xs text-white/40"></i>
+        </button>
+        <div id="acc-solutions" class="mob-acc-body pl-3">
+          <div class="border-l border-white/10 pl-3 py-1 space-y-1">
+            <a href="#" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-terminal-fill text-brand-300 w-4 text-center"></i> Developers
+            </a>
+            <a href="#" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-briefcase-fill text-purple-300 w-4 text-center"></i> Enterprise
+            </a>
+            <a href="#" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-cart-fill text-green-300 w-4 text-center"></i> E-Commerce
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resources accordion -->
+      <div>
+        <button onclick="toggleMobAcc('acc-resources')"
+          class="w-full flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-white/10 transition-colors">
+          <span class="font-semibold">Resources</span>
+          <i id="chevron-acc-resources" class="bi bi-chevron-down mob-acc-chevron text-xs text-white/40"></i>
+        </button>
+        <div id="acc-resources" class="mob-acc-body pl-3">
+          <div class="border-l border-white/10 pl-3 py-1 space-y-1">
+            <a href="#" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-journal-richtext text-brand-300 w-4 text-center"></i> Blog
+            </a>
+            <a href="#" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-mortarboard-fill text-purple-300 w-4 text-center"></i> Academy
+            </a>
+            <a href="#" class="flex items-center gap-2 py-2 px-2 rounded-lg hover:bg-white/10 transition-colors text-white/70 hover:text-white" onclick="closeMobileMenu()">
+              <i class="bi bi-chat-dots-fill text-yellow-300 w-4 text-center"></i> Community
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simple links -->
+      <a href="#pricing"      class="py-2.5 px-3 rounded-xl hover:bg-white/10 transition-colors font-semibold" onclick="closeMobileMenu()">Pricing</a>
+      <a href="#testimonials" class="py-2.5 px-3 rounded-xl hover:bg-white/10 transition-colors font-semibold" onclick="closeMobileMenu()">Reviews</a>
+
+      <div class="mt-1 pt-2 border-t border-white/10">
+        <a href="#pricing" class="block bg-brand-500 text-white text-center py-3 rounded-xl font-semibold hover:bg-brand-600 transition-colors" onclick="closeMobileMenu()">
+          Get Started <i class="bi bi-arrow-right ml-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ② HERO SECTION
+═══════════════════════════════════════════════════════════ -->
+<section id="hero" class="relative noise mesh-grid min-h-screen flex items-center bg-hero-gradient overflow-hidden">
+
+  <!-- Decorative blobs -->
+  <div class="absolute -top-32 -left-32 w-96 h-96 bg-brand-600/30 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-700/20 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute top-1/2 left-1/3 w-64 h-64 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-28 pb-20 w-full">
+    <div class="flex flex-col lg:flex-row items-center gap-16">
+
+      <!-- Text Column -->
+      <div class="flex-1 text-center lg:text-left">
+        <!-- Pill badge -->
+        <div class="animate-fade-up inline-flex items-center gap-2 glass rounded-full px-4 py-2 text-xs font-semibold text-accent uppercase tracking-widest mb-6">
+          <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+          Now in Public Beta — Free to Try
+        </div>
+
+        <h1 class="animate-fade-up-2 font-display font-extrabold text-5xl md:text-6xl xl:text-7xl leading-[1.05] text-white mb-6">
+          Build Faster.<br />
+          <span class="gradient-text">Scale Smarter.</span>
+        </h1>
+
+        <p class="animate-fade-up-3 text-lg md:text-xl text-white/60 max-w-lg mx-auto lg:mx-0 leading-relaxed mb-10">
+          NovaSaaS gives your team a unified platform to design, deploy, and analyse — without the complexity of legacy tooling.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="animate-fade-up-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+          <a href="#pricing"
+            class="inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-white font-semibold text-base px-8 py-4 rounded-2xl shadow-xl hover:shadow-brand-500/40 transition-all duration-200 group">
+            Start Free Trial
+            <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
+          </a>
+          <a href="#features"
+            class="inline-flex items-center justify-center gap-2 border border-white/20 text-white/80 hover:text-white hover:border-white/40 hover:bg-white/5 font-semibold text-base px-8 py-4 rounded-2xl transition-all duration-200">
+            <i class="bi bi-play-circle"></i>
+            Watch Demo
+          </a>
+        </div>
+
+        <!-- Social proof -->
+        <div class="animate-fade-up-4 mt-10 flex items-center gap-4 justify-center lg:justify-start">
+          <div class="flex -space-x-3">
+            <img src="https://i.pravatar.cc/40?img=1" alt="user" class="w-9 h-9 rounded-full border-2 border-white/20" />
+            <img src="https://i.pravatar.cc/40?img=5" alt="user" class="w-9 h-9 rounded-full border-2 border-white/20" />
+            <img src="https://i.pravatar.cc/40?img=9" alt="user" class="w-9 h-9 rounded-full border-2 border-white/20" />
+            <img src="https://i.pravatar.cc/40?img=12" alt="user" class="w-9 h-9 rounded-full border-2 border-white/20" />
+          </div>
+          <p class="text-sm text-white/50">
+            <span class="text-white font-semibold">12,000+</span> teams already onboard
+          </p>
+        </div>
+      </div>
+
+      <!-- Hero Image / Dashboard Mock -->
+      <div class="flex-1 w-full max-w-xl lg:max-w-none">
+        <div class="animate-float relative mx-auto">
+          <!-- Dashboard mock card -->
+          <div class="dash-glow glass rounded-3xl p-4 overflow-hidden border border-white/10">
+            <!-- Mock top bar -->
+            <div class="flex items-center gap-2 mb-4 px-2">
+              <span class="w-3 h-3 rounded-full bg-red-400 opacity-70"></span>
+              <span class="w-3 h-3 rounded-full bg-yellow-400 opacity-70"></span>
+              <span class="w-3 h-3 rounded-full bg-green-400 opacity-70"></span>
+              <span class="ml-4 flex-1 bg-white/5 rounded-lg h-6"></span>
+            </div>
+
+            <!-- Mock chart + sidebar -->
+            <div class="flex gap-4">
+              <!-- Sidebar -->
+              <div class="w-14 flex flex-col gap-3 items-center py-2">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/30 flex items-center justify-center"><i class="bi bi-grid-fill text-brand-300 text-sm"></i></div>
+                <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center"><i class="bi bi-bar-chart-fill text-white/30 text-sm"></i></div>
+                <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center"><i class="bi bi-people-fill text-white/30 text-sm"></i></div>
+                <div class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center"><i class="bi bi-gear-fill text-white/30 text-sm"></i></div>
+              </div>
+
+              <!-- Main content -->
+              <div class="flex-1 space-y-4">
+                <!-- Stats row -->
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="bg-brand-500/20 rounded-2xl p-3">
+                    <p class="text-[10px] text-white/40 mb-1">Revenue</p>
+                    <p class="text-base font-display font-bold text-white">$48.2K</p>
+                    <p class="text-[10px] text-green-400">↑ 12.5%</p>
+                  </div>
+                  <div class="bg-purple-500/10 rounded-2xl p-3">
+                    <p class="text-[10px] text-white/40 mb-1">Users</p>
+                    <p class="text-base font-display font-bold text-white">12.4K</p>
+                    <p class="text-[10px] text-green-400">↑ 8.3%</p>
+                  </div>
+                  <div class="bg-cyan-500/10 rounded-2xl p-3">
+                    <p class="text-[10px] text-white/40 mb-1">Uptime</p>
+                    <p class="text-base font-display font-bold text-white">99.9%</p>
+                    <p class="text-[10px] text-accent">Excellent</p>
+                  </div>
+                </div>
+
+                <!-- Fake bar chart -->
+                <div class="bg-white/5 rounded-2xl p-3">
+                  <p class="text-[10px] text-white/40 mb-3">Monthly Growth</p>
+                  <div class="flex items-end gap-1.5 h-16">
+                    <div class="flex-1 bg-brand-500/40 rounded-t-md" style="height:35%"></div>
+                    <div class="flex-1 bg-brand-500/40 rounded-t-md" style="height:55%"></div>
+                    <div class="flex-1 bg-brand-500/40 rounded-t-md" style="height:45%"></div>
+                    <div class="flex-1 bg-brand-500/60 rounded-t-md" style="height:70%"></div>
+                    <div class="flex-1 bg-brand-500/40 rounded-t-md" style="height:60%"></div>
+                    <div class="flex-1 bg-accent/60 rounded-t-md" style="height:88%"></div>
+                    <div class="flex-1 bg-brand-500/20 rounded-t-md" style="height:50%"></div>
+                  </div>
+                  <div class="flex justify-between mt-1">
+                    <span class="text-[9px] text-white/20">Jan</span>
+                    <span class="text-[9px] text-white/20">Feb</span>
+                    <span class="text-[9px] text-white/20">Mar</span>
+                    <span class="text-[9px] text-white/20">Apr</span>
+                    <span class="text-[9px] text-white/20">May</span>
+                    <span class="text-[9px] text-accent">Jun</span>
+                    <span class="text-[9px] text-white/20">Jul</span>
+                  </div>
+                </div>
+
+                <!-- Fake user list -->
+                <div class="space-y-2">
+                  <div class="flex items-center gap-3 bg-white/5 rounded-xl px-3 py-2">
+                    <img src="https://i.pravatar.cc/32?img=3" class="w-7 h-7 rounded-full" alt="" />
+                    <div class="flex-1"><div class="h-2 bg-white/20 rounded w-24"></div></div>
+                    <span class="text-[10px] text-green-400">Active</span>
+                  </div>
+                  <div class="flex items-center gap-3 bg-white/5 rounded-xl px-3 py-2">
+                    <img src="https://i.pravatar.cc/32?img=7" class="w-7 h-7 rounded-full" alt="" />
+                    <div class="flex-1"><div class="h-2 bg-white/20 rounded w-32"></div></div>
+                    <span class="text-[10px] text-yellow-400">Idle</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating badges -->
+          <div class="absolute -top-4 -right-4 glass rounded-2xl px-4 py-2 text-xs text-white font-semibold border border-white/10 shadow-xl">
+            <i class="bi bi-lightning-charge-fill text-yellow-400 mr-1"></i> 2× faster deploys
+          </div>
+          <div class="absolute -bottom-4 -left-4 glass rounded-2xl px-4 py-2 text-xs text-white font-semibold border border-white/10 shadow-xl">
+            <i class="bi bi-shield-check-fill text-green-400 mr-1"></i> SOC 2 Compliant
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave bottom -->
+  <div class="absolute bottom-0 inset-x-0 pointer-events-none">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" class="w-full h-16 fill-white dark:fill-gray-950 transition-colors duration-300">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ③ LOGOS / TRUSTED BY
+═══════════════════════════════════════════════════════════ -->
+<section class="py-14 px-4 bg-white dark:bg-gray-950">
+  <div class="max-w-6xl mx-auto">
+    <p class="text-center text-sm font-semibold uppercase tracking-widest text-gray-400 mb-8">Trusted by innovative teams at</p>
+    <div class="flex flex-wrap items-center justify-center gap-8 md:gap-16 opacity-40 dark:opacity-30 grayscale">
+      <!-- Placeholder brand text logos -->
+      <span class="font-display font-bold text-2xl text-gray-700 dark:text-gray-300">Vercel</span>
+      <span class="font-display font-bold text-2xl text-gray-700 dark:text-gray-300">Stripe</span>
+      <span class="font-display font-bold text-2xl text-gray-700 dark:text-gray-300">Notion</span>
+      <span class="font-display font-bold text-2xl text-gray-700 dark:text-gray-300">Linear</span>
+      <span class="font-display font-bold text-2xl text-gray-700 dark:text-gray-300">Figma</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ④ FEATURES SECTION
+═══════════════════════════════════════════════════════════ -->
+<section id="features" class="py-24 px-4 bg-gray-50 dark:bg-gray-900">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Heading -->
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-300 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-4">Features</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-5xl text-gray-900 dark:text-white mb-4">
+        Everything you need,<br class="hidden md:block" /> <span class="gradient-text">nothing you don't.</span>
+      </h2>
+      <p class="text-gray-500 dark:text-gray-400 text-lg max-w-xl mx-auto">A carefully crafted toolkit to help modern teams ship products at the speed of thought.</p>
+    </div>
+
+    <!-- Feature Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Card 1 -->
+      <div class="feature-card reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm cursor-default">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center mb-6">
+          <i class="bi bi-lightning-charge-fill text-2xl text-brand-500"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-3">Blazing Performance</h3>
+        <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Edge-deployed infrastructure with sub-50ms response times globally. Your users won't wait — ever.</p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="feature-card reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm cursor-default">
+        <div class="w-14 h-14 rounded-2xl bg-cyan-50 dark:bg-cyan-900/20 flex items-center justify-center mb-6">
+          <i class="bi bi-shield-lock-fill text-2xl text-cyan-500"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-3">Enterprise Security</h3>
+        <p class="text-gray-500 dark:text-gray-400 leading-relaxed">End-to-end encryption, SSO/SAML, audit logs, and SOC 2 Type II compliance baked in from day one.</p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="feature-card reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm cursor-default">
+        <div class="w-14 h-14 rounded-2xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center mb-6">
+          <i class="bi bi-bar-chart-line-fill text-2xl text-purple-500"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-3">Smart Analytics</h3>
+        <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Real-time dashboards with AI-powered insights. Understand your users and your metrics like never before.</p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="feature-card reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm cursor-default">
+        <div class="w-14 h-14 rounded-2xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center mb-6">
+          <i class="bi bi-puzzle-fill text-2xl text-green-500"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-3">100+ Integrations</h3>
+        <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Plug in Slack, Salesforce, Stripe, GitHub, and your entire stack with a single click.</p>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="feature-card reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm cursor-default">
+        <div class="w-14 h-14 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center mb-6">
+          <i class="bi bi-people-fill text-2xl text-orange-500"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 dark:text-white mb-3">Team Collaboration</h3>
+        <p class="text-gray-500 dark:text-gray-400 leading-relaxed">Multiplayer workspaces, live cursors, comments, and granular permission controls for every org size.</p>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="feature-card reveal bg-gradient-to-br from-brand-600 to-purple-600 rounded-3xl p-8 shadow-sm cursor-default text-white">
+        <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mb-6">
+          <i class="bi bi-robot text-2xl text-white"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl mb-3">AI Copilot</h3>
+        <p class="text-white/70 leading-relaxed">Let our built-in AI automate workflows, write code, summarise reports, and answer questions — 24/7.</p>
+        <a href="#" class="inline-flex items-center gap-2 mt-6 text-sm font-semibold text-white/80 hover:text-white transition-colors">
+          Learn more <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ⑤ ABOUT SECTION
+═══════════════════════════════════════════════════════════ -->
+<section id="about" class="py-24 px-4 bg-white dark:bg-gray-950">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col lg:flex-row items-center gap-16">
+
+      <!-- Image column -->
+      <div class="flex-1 w-full max-w-lg lg:max-w-none reveal">
+        <div class="relative">
+          <!-- Main image placeholder (gradient block + icon) -->
+          <div class="rounded-3xl overflow-hidden aspect-[4/3] bg-gradient-to-br from-brand-900 via-brand-700 to-purple-800 flex items-center justify-center shadow-2xl">
+            <div class="text-center">
+              <i class="bi bi-building-fill-check text-7xl text-white/20"></i>
+              <p class="text-white/30 mt-4 text-lg font-display font-semibold">Team at work</p>
+            </div>
+          </div>
+          <!-- Stats card overlay -->
+          <div class="absolute -bottom-6 -right-6 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-5 border border-gray-100 dark:border-gray-700">
+            <p class="text-xs text-gray-400 uppercase tracking-wide mb-1">Founded</p>
+            <p class="font-display font-extrabold text-3xl text-brand-600 dark:text-brand-400">2021</p>
+            <div class="flex items-center gap-1 mt-1">
+              <i class="bi bi-star-fill text-yellow-400 text-xs"></i>
+              <i class="bi bi-star-fill text-yellow-400 text-xs"></i>
+              <i class="bi bi-star-fill text-yellow-400 text-xs"></i>
+              <i class="bi bi-star-fill text-yellow-400 text-xs"></i>
+              <i class="bi bi-star-fill text-yellow-400 text-xs"></i>
+              <span class="text-xs text-gray-400 ml-1">4.9 / 5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text column -->
+      <div class="flex-1 reveal">
+        <span class="inline-block bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-300 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">Our Story</span>
+        <h2 class="font-display font-extrabold text-4xl md:text-5xl text-gray-900 dark:text-white mb-6 leading-tight">
+          Built by builders,<br /><span class="gradient-text">for builders.</span>
+        </h2>
+        <p class="text-gray-500 dark:text-gray-400 text-lg leading-relaxed mb-8">
+          NovaSaaS was born from frustration with bloated, expensive tools. We're a team of engineers and designers who believe powerful software should be fast to set up, a joy to use, and priced fairly.
+        </p>
+
+        <!-- Bullet list -->
+        <ul class="space-y-4 mb-10">
+          <li class="flex items-start gap-4">
+            <span class="w-8 h-8 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="bi bi-check-lg text-green-500 font-bold"></i>
+            </span>
+            <div>
+              <p class="font-semibold text-gray-800 dark:text-white">Zero vendor lock-in</p>
+              <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Export your data any time in standard open formats. No hostages.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-4">
+            <span class="w-8 h-8 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="bi bi-check-lg text-green-500 font-bold"></i>
+            </span>
+            <div>
+              <p class="font-semibold text-gray-800 dark:text-white">Transparent roadmap</p>
+              <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Vote on features, follow progress, and know exactly what's coming next.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-4">
+            <span class="w-8 h-8 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="bi bi-check-lg text-green-500 font-bold"></i>
+            </span>
+            <div>
+              <p class="font-semibold text-gray-800 dark:text-white">Human-first support</p>
+              <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Real engineers on every support ticket. Average first-response in &lt; 2 hours.</p>
+            </div>
+          </li>
+        </ul>
+
+        <a href="#pricing" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold px-8 py-4 rounded-2xl shadow-lg hover:shadow-brand-500/30 transition-all duration-200 group">
+          Start your journey
+          <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ⑥ PRICING SECTION
+═══════════════════════════════════════════════════════════ -->
+<section id="pricing" class="py-24 px-4 bg-gray-50 dark:bg-gray-900">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Heading -->
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-300 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-4">Pricing</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-5xl text-gray-900 dark:text-white mb-4">
+        Simple, transparent pricing
+      </h2>
+      <p class="text-gray-500 dark:text-gray-400 text-lg max-w-lg mx-auto">No hidden fees. No surprise invoices. Cancel any time.</p>
+
+      <!-- Toggle -->
+      <div class="inline-flex items-center gap-3 mt-6 bg-white dark:bg-gray-800 rounded-full p-1.5 border border-gray-200 dark:border-gray-700 shadow-sm">
+        <button id="monthly-btn" onclick="setBilling('monthly')"
+          class="px-5 py-2 rounded-full text-sm font-semibold bg-brand-500 text-white transition-all duration-200">
+          Monthly
+        </button>
+        <button id="yearly-btn" onclick="setBilling('yearly')"
+          class="px-5 py-2 rounded-full text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition-all duration-200">
+          Yearly <span class="text-green-500 font-bold text-xs ml-1">-20%</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+
+      <!-- Starter -->
+      <div class="reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col">
+        <div class="mb-6">
+          <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Starter</p>
+          <div class="flex items-end gap-1">
+            <span class="font-display font-extrabold text-5xl text-gray-900 dark:text-white price-amount" data-monthly="0" data-yearly="0">$0</span>
+            <span class="text-gray-400 text-sm mb-2">/month</span>
+          </div>
+          <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">Perfect for solo developers and side projects.</p>
+        </div>
+        <ul class="space-y-3 flex-1">
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> 1 project</li>
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> 5 GB storage</li>
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> Community support</li>
+          <li class="flex items-center gap-3 text-sm text-gray-400"><i class="bi bi-x-circle text-gray-300 dark:text-gray-600"></i> Custom domain</li>
+          <li class="flex items-center gap-3 text-sm text-gray-400"><i class="bi bi-x-circle text-gray-300 dark:text-gray-600"></i> Advanced analytics</li>
+        </ul>
+        <a href="#" class="mt-8 block text-center border-2 border-gray-200 dark:border-gray-600 hover:border-brand-500 hover:text-brand-500 text-gray-700 dark:text-gray-300 font-semibold py-3.5 rounded-2xl transition-all duration-200">
+          Get Started Free
+        </a>
+      </div>
+
+      <!-- Pro (Popular) -->
+      <div class="reveal relative bg-gradient-to-b from-brand-600 to-brand-700 rounded-3xl p-8 shadow-2xl shadow-brand-500/30 flex flex-col -mt-4 -mb-4 border-2 border-brand-400">
+        <!-- Popular badge -->
+        <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+          <span class="popular-badge inline-block bg-accent text-gray-900 text-xs font-extrabold uppercase tracking-widest px-5 py-2 rounded-full shadow-lg">
+            Most Popular
+          </span>
+        </div>
+        <div class="mb-6 mt-4">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-200 mb-2">Pro</p>
+          <div class="flex items-end gap-1">
+            <span class="font-display font-extrabold text-5xl text-white price-amount" data-monthly="49" data-yearly="39">$49</span>
+            <span class="text-brand-300 text-sm mb-2">/month</span>
+          </div>
+          <p class="text-brand-200 text-sm mt-2">For growing startups that need more power.</p>
+        </div>
+        <ul class="space-y-3 flex-1">
+          <li class="flex items-center gap-3 text-sm text-white"><i class="bi bi-check-circle-fill text-accent"></i> Unlimited projects</li>
+          <li class="flex items-center gap-3 text-sm text-white"><i class="bi bi-check-circle-fill text-accent"></i> 100 GB storage</li>
+          <li class="flex items-center gap-3 text-sm text-white"><i class="bi bi-check-circle-fill text-accent"></i> Priority email support</li>
+          <li class="flex items-center gap-3 text-sm text-white"><i class="bi bi-check-circle-fill text-accent"></i> Custom domain</li>
+          <li class="flex items-center gap-3 text-sm text-white"><i class="bi bi-check-circle-fill text-accent"></i> Advanced analytics</li>
+        </ul>
+        <a href="#" class="mt-8 block text-center bg-white hover:bg-gray-100 text-brand-600 font-bold py-3.5 rounded-2xl shadow-lg transition-all duration-200">
+          Start Pro Trial
+        </a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="reveal bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col">
+        <div class="mb-6">
+          <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">Enterprise</p>
+          <div class="flex items-end gap-1">
+            <span class="font-display font-extrabold text-5xl text-gray-900 dark:text-white price-amount" data-monthly="199" data-yearly="159">$199</span>
+            <span class="text-gray-400 text-sm mb-2">/month</span>
+          </div>
+          <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">For large teams with custom requirements.</p>
+        </div>
+        <ul class="space-y-3 flex-1">
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> Everything in Pro</li>
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> 1 TB storage</li>
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> Dedicated support</li>
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> SSO / SAML</li>
+          <li class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"><i class="bi bi-check-circle-fill text-green-500"></i> SLA guarantee</li>
+        </ul>
+        <a href="#" class="mt-8 block text-center border-2 border-gray-200 dark:border-gray-600 hover:border-brand-500 hover:text-brand-500 text-gray-700 dark:text-gray-300 font-semibold py-3.5 rounded-2xl transition-all duration-200">
+          Contact Sales
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ⑦ TESTIMONIALS
+═══════════════════════════════════════════════════════════ -->
+<section id="testimonials" class="py-24 px-4 bg-white dark:bg-gray-950">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Heading -->
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-300 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-4">Testimonials</span>
+      <h2 class="font-display font-extrabold text-4xl md:text-5xl text-gray-900 dark:text-white mb-4">
+        Loved by <span class="gradient-text">thousands</span> of teams
+      </h2>
+    </div>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+      <!-- Testimonial 1 -->
+      <div class="testi-card reveal bg-gray-50 dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700">
+        <div class="flex mb-4">
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+        </div>
+        <blockquote class="text-gray-700 dark:text-gray-300 text-lg leading-relaxed mb-8 italic">
+          "NovaSaaS cut our deployment time in half. The analytics alone saved us from a very costly A/B testing mistake."
+        </blockquote>
+        <div class="flex items-center gap-4">
+          <img src="https://i.pravatar.cc/56?img=47" alt="Sarah Chen" class="w-12 h-12 rounded-full avatar-ring" />
+          <div>
+            <p class="font-semibold text-gray-900 dark:text-white">Sarah Chen</p>
+            <p class="text-sm text-gray-400">CTO at Layerstack</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="testi-card reveal bg-gradient-to-br from-brand-600 to-purple-700 rounded-3xl p-8">
+        <div class="flex mb-4">
+          <i class="bi bi-star-fill text-yellow-300 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-300 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-300 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-300 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-300 text-sm"></i>
+        </div>
+        <blockquote class="text-white/90 text-lg leading-relaxed mb-8 italic">
+          "I evaluated 7 platforms. NovaSaaS is the only one where I didn't need to write a single line of infrastructure code."
+        </blockquote>
+        <div class="flex items-center gap-4">
+          <img src="https://i.pravatar.cc/56?img=33" alt="Marcus Webb" class="w-12 h-12 rounded-full border-2 border-white/30" />
+          <div>
+            <p class="font-semibold text-white">Marcus Webb</p>
+            <p class="text-sm text-white/60">Founder at Quickloop</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="testi-card reveal bg-gray-50 dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700">
+        <div class="flex mb-4">
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
+          <i class="bi bi-star-half text-yellow-400 text-sm"></i>
+        </div>
+        <blockquote class="text-gray-700 dark:text-gray-300 text-lg leading-relaxed mb-8 italic">
+          "Their support team is unreal. Got a response from a senior engineer at 11 PM on a Sunday. Genuinely impressed."
+        </blockquote>
+        <div class="flex items-center gap-4">
+          <img src="https://i.pravatar.cc/56?img=23" alt="Priya Mehta" class="w-12 h-12 rounded-full avatar-ring" />
+          <div>
+            <p class="font-semibold text-gray-900 dark:text-white">Priya Mehta</p>
+            <p class="text-sm text-gray-400">VP Engineering at Moonfuel</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ⑧ CTA SECTION
+═══════════════════════════════════════════════════════════ -->
+<section id="contact" class="py-24 px-4 bg-cta-gradient relative overflow-hidden">
+
+  <!-- Decorative background elements -->
+  <div class="absolute inset-0 mesh-grid opacity-30 pointer-events-none"></div>
+  <div class="absolute -top-24 -right-24 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto text-center reveal">
+    <span class="inline-block border border-white/20 text-white/70 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
+      Ready when you are
+    </span>
+    <h2 class="font-display font-extrabold text-4xl md:text-6xl text-white mb-6 leading-tight">
+      Your next great product<br />starts here.
+    </h2>
+    <p class="text-white/60 text-xl max-w-xl mx-auto mb-10">
+      Join 12,000+ teams shipping better software with NovaSaaS. No credit card required.
+    </p>
+
+    <!-- Email input + CTA -->
+    <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-8">
+      <input
+        type="email"
+        placeholder="Enter your work email"
+        class="flex-1 bg-white/10 border border-white/20 text-white placeholder-white/40 text-sm font-medium px-5 py-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all"
+      />
+      <button class="bg-white hover:bg-gray-100 text-brand-700 font-bold px-7 py-4 rounded-2xl shadow-xl transition-all duration-200 whitespace-nowrap">
+        Get Early Access
+      </button>
+    </div>
+
+    <p class="text-white/40 text-sm">
+      <i class="bi bi-shield-check mr-1 text-green-400"></i>
+      No spam. No credit card. Unsubscribe anytime.
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     ⑨ FOOTER
+═══════════════════════════════════════════════════════════ -->
+<footer class="bg-gray-950 text-gray-400 py-16 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <!-- 4-column grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+      <!-- Col 1: Brand -->
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center shadow-lg">
+            <i class="bi bi-hexagon-fill text-white text-sm"></i>
+          </span>
+          <span class="font-display font-bold text-xl text-white">Nova<span class="text-accent">SaaS</span></span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6">
+          The all-in-one platform for modern SaaS teams. Build faster, scale smarter.
+        </p>
+        <!-- Social Icons -->
+        <div class="flex gap-3">
+          <a href="#" aria-label="Twitter" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-brand-600 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200">
+            <i class="bi bi-twitter-x"></i>
+          </a>
+          <a href="#" aria-label="GitHub" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-brand-600 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200">
+            <i class="bi bi-github"></i>
+          </a>
+          <a href="#" aria-label="LinkedIn" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-brand-600 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200">
+            <i class="bi bi-linkedin"></i>
+          </a>
+          <a href="#" aria-label="Discord" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-brand-600 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-200">
+            <i class="bi bi-discord"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Col 2: Product -->
+      <div>
+        <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-5">Product</h4>
+        <ul class="space-y-3 text-sm">
+          <li><a href="#features"  class="hover:text-white transition-colors">Features</a></li>
+          <li><a href="#pricing"   class="hover:text-white transition-colors">Pricing</a></li>
+          <li><a href="#"          class="hover:text-white transition-colors">Changelog</a></li>
+          <li><a href="#"          class="hover:text-white transition-colors">Roadmap</a></li>
+          <li><a href="#"          class="hover:text-white transition-colors">API Docs</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Company -->
+      <div>
+        <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-5">Company</h4>
+        <ul class="space-y-3 text-sm">
+          <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+          <li><a href="#"      class="hover:text-white transition-colors">Blog</a></li>
+          <li><a href="#"      class="hover:text-white transition-colors">Careers <span class="ml-1 text-xs bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">Hiring</span></a></li>
+          <li><a href="#"      class="hover:text-white transition-colors">Press</a></li>
+          <li><a href="#"      class="hover:text-white transition-colors">Partners</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Legal + Newsletter -->
+      <div>
+        <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-5">Stay Updated</h4>
+        <p class="text-sm mb-4">Get monthly product updates and tips directly to your inbox.</p>
+        <div class="flex gap-2">
+          <input type="email" placeholder="your@email.com"
+            class="flex-1 min-w-0 bg-gray-800 border border-gray-700 text-white placeholder-gray-500 text-xs px-3 py-2.5 rounded-xl focus:outline-none focus:border-brand-500 transition-colors" />
+          <button class="bg-brand-500 hover:bg-brand-400 text-white px-3 py-2.5 rounded-xl transition-colors text-sm">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+        <ul class="space-y-2 text-sm mt-5">
+          <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Cookie Settings</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Divider + Copyright -->
+    <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <p>© 2026 NovaSaaS, Inc. All rights reserved.</p>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+        <span class="text-gray-500">All systems operational</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
+<script>
+  /* ---- Navbar scroll effect ---- */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  /* ---- Mobile menu toggle ---- */
+  const burger     = document.getElementById('burger');
+  const burgerIcon = document.getElementById('burger-icon');
+  const mobileMenu = document.getElementById('mobile-menu');
+  let menuOpen = false;
+
+  burger.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+    burgerIcon.className = menuOpen ? 'bi bi-x-lg' : 'bi bi-list';
+  });
+
+  function closeMobileMenu() {
+    menuOpen = false;
+    mobileMenu.classList.remove('open');
+    burgerIcon.className = 'bi bi-list';
+  }
+
+  /* ---- Mobile accordion ---- */
+  function toggleMobAcc(id) {
+    const body    = document.getElementById(id);
+    const chevron = document.getElementById('chevron-' + id);
+    const isOpen  = body.classList.contains('open');
+    // close all
+    document.querySelectorAll('.mob-acc-body').forEach(el => el.classList.remove('open'));
+    document.querySelectorAll('.mob-acc-chevron').forEach(el => el.classList.remove('open'));
+    // open clicked (if it was closed)
+    if (!isOpen) {
+      body.classList.add('open');
+      chevron.classList.add('open');
+    }
+  }
+
+  /* ---- Dark mode toggle ---- */
+  const html      = document.documentElement;
+  const darkThumb = document.getElementById('dark-thumb');
+  const darkIcon  = document.getElementById('dark-icon');
+  let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  function applyDark(val) {
+    isDark = val;
+    html.classList.toggle('dark', isDark);
+    darkThumb.style.transform = isDark ? 'translateX(24px)' : 'translateX(0)';
+    darkIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
+  }
+
+  applyDark(isDark);
+  document.getElementById('dark-toggle').addEventListener('click', () => applyDark(!isDark));
+
+  /* ---- Pricing toggle ---- */
+  let billing = 'monthly';
+  function setBilling(plan) {
+    billing = plan;
+    document.getElementById('monthly-btn').className =
+      plan === 'monthly'
+        ? 'px-5 py-2 rounded-full text-sm font-semibold bg-brand-500 text-white transition-all duration-200'
+        : 'px-5 py-2 rounded-full text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition-all duration-200';
+    document.getElementById('yearly-btn').className =
+      plan === 'yearly'
+        ? 'px-5 py-2 rounded-full text-sm font-semibold bg-brand-500 text-white transition-all duration-200'
+        : 'px-5 py-2 rounded-full text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition-all duration-200';
+
+    document.querySelectorAll('.price-amount').forEach(el => {
+      const val = el.dataset[plan];
+      el.textContent = val === '0' ? 'Free' : `$${val}`;
+    });
+  }
+
+  /* ---- Scroll reveal ---- */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
